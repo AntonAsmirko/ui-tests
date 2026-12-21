@@ -1,0 +1,36 @@
+plugins {
+    id 'java'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation enforcedPlatform('org.seleniumhq.selenium:selenium-bom:4.50.0')
+    testImplementation 'org.seleniumhq.selenium:selenium-java'
+    testImplementation 'io.appium:java-client:11.1.0'
+    testImplementation 'org.testng:testng:7.11.0'
+    testRuntimeOnly 'org.slf4j:slf4j-simple:2.0.17'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+test {
+    useTestNG()
+    outputs.upToDateWhen { false }
+
+    ['baseUrl', 'headless', 'webdriver.chrome.driver', 'appiumUrl', 'udid'].each { name ->
+        if (System.getProperty(name) != null) {
+            systemProperty name, System.getProperty(name)
+        }
+    }
+
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+        exceptionFormat = 'full'
+    }
+}
